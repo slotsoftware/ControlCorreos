@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slot Car Home - Gestor Inteligente</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 3px solid #3b82f6;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen pb-10">
+
+    <!-- HEADER -->
+    <header class="bg-slate-900 text-white p-4 shadow-lg sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i data-lucide="users" class="h-6 w-6 text-yellow-400"></i>
+                <div>
+                    <h1 class="text-lg font-bold leading-none">Slot Car Home</h1>
+                    <div class="flex items-center gap-1 text-xs mt-1" id="connection-badge">
+                        <i data-lucide="loader-2" class="h-3 w-3 animate-spin"></i> 
+                        <span id="connection-text">Iniciando...</span>
+                    </div>
+                </div>
+            </div>
+            <button id="btn-toggle-view" class="p-2 bg-slate-800 rounded-lg hover:bg-slate-700 transition border border-slate-700 flex items-center gap-2 text-sm font-medium">
+                <i data-lucide="settings" class="h-4 w-4"></i> 
+                <span id="view-text">Configuración</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-3xl mx-auto p-4 relative">
+        
+        <!-- VISTA: BANDEJA -->
+        <div id="view-bandeja" class="flex flex-col gap-6 fade-in">
+            
+            <!-- ALERTA MODO LOCAL -->
+            <div id="local-mode-alert" class="hidden bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r shadow-sm">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i data-lucide="hard-drive" class="h-5 w-5 text-blue-500"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-blue-700">
+                            <strong>Modo Local Activo:</strong> Los datos viven en este navegador.
+                            <br><span class="text-xs text-blue-500">Usa "Guardar Backup" antes de cambiar de dispositivo o subir a GitHub.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL ACCIONES MASIVAS (NUEVO) -->
+            <div class="bg-gradient-to-r from-slate-800 to-slate-900 p-5 rounded-2xl shadow-lg text-white">
+                <h2 class="text-sm font-bold text-slate-300 uppercase tracking-wide mb-3 flex items-center gap-2">
+                    <i data-lucide="mail-plus" class="h-4 w-4"></i> Envío Masivo (A toda la lista)
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Krono Personal -->
+                    <div class="bg-slate-700/50 p-3 rounded-lg border border-slate-600">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-blue-300 text-sm">Krono Personal</span>
+                            <span id="count-kp" class="bg-blue-900 text-blue-200 text-xs px-2 py-0.5 rounded-full" title="Contactos con licencia activa">0</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="window.appActions.copyMassEmails('kronoPersonal')" class="flex-1 bg-white text-slate-900 text-xs font-bold py-2 rounded hover:bg-blue-50 transition flex justify-center items-center gap-1">
+                                <i data-lucide="copy" class="h-3 w-3"></i> Copiar Emails
+                            </button>
+                            <button onclick="window.appActions.sendMassEmail('kronoPersonal')" class="flex-1 bg-blue-600 text-white text-xs font-bold py-2 rounded hover:bg-blue-500 transition flex justify-center items-center gap-1">
+                                <i data-lucide="send" class="h-3 w-3"></i> Redactar
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Krono Dual -->
+                    <div class="bg-slate-700/50 p-3 rounded-lg border border-slate-600">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-purple-300 text-sm">KronoDual</span>
+                            <span id="count-kd" class="bg-purple-900 text-purple-200 text-xs px-2 py-0.5 rounded-full" title="Contactos con licencia activa">0</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="window.appActions.copyMassEmails('kronoDual')" class="flex-1 bg-white text-slate-900 text-xs font-bold py-2 rounded hover:bg-purple-50 transition flex justify-center items-center gap-1">
+                                <i data-lucide="copy" class="h-3 w-3"></i> Copiar Emails
+                            </button>
+                            <button onclick="window.appActions.sendMassEmail('kronoDual')" class="flex-1 bg-purple-600 text-white text-xs font-bold py-2 rounded hover:bg-purple-500 transition flex justify-center items-center gap-1">
+                                <i data-lucide="send" class="h-3 w-3"></i> Redactar
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Tracks Telemetry -->
+                    <div class="bg-slate-700/50 p-3 rounded-lg border border-slate-600">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-orange-300 text-sm">Tracks Telemetry</span>
+                            <span id="count-tt" class="bg-orange-900 text-orange-200 text-xs px-2 py-0.5 rounded-full" title="Contactos con licencia activa">0</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="window.appActions.copyMassEmails('tracksTelemetry')" class="flex-1 bg-white text-slate-900 text-xs font-bold py-2 rounded hover:bg-orange-50 transition flex justify-center items-center gap-1">
+                                <i data-lucide="copy" class="h-3 w-3"></i> Copiar
+                            </button>
+                            <button onclick="window.appActions.sendMassEmail('tracksTelemetry')" class="flex-1 bg-orange-600 text-white text-xs font-bold py-2 rounded hover:bg-orange-500 transition flex justify-center items-center gap-1">
+                                <i data-lucide="send" class="h-3 w-3"></i> Redactar
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Actualizaciones -->
+                    <div class="bg-slate-700/50 p-3 rounded-lg border border-slate-600">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-emerald-300 text-sm">Actualizaciones</span>
+                            <span id="count-ac" class="bg-emerald-900 text-emerald-200 text-xs px-2 py-0.5 rounded-full" title="Contactos con licencia activa">0</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="window.appActions.copyMassEmails('actualizaciones')" class="flex-1 bg-white text-slate-900 text-xs font-bold py-2 rounded hover:bg-emerald-50 transition flex justify-center items-center gap-1">
+                                <i data-lucide="copy" class="h-3 w-3"></i> Copiar
+                            </button>
+                            <button onclick="window.appActions.sendMassEmail('actualizaciones')" class="flex-1 bg-emerald-600 text-white text-xs font-bold py-2 rounded hover:bg-emerald-500 transition flex justify-center items-center gap-1">
+                                <i data-lucide="send" class="h-3 w-3"></i> Redactar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FORMULARIO -->
+            <div class="bg-white p-5 rounded-2xl shadow-md border-t-4 border-yellow-400">
+                <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-3 flex items-center gap-2">
+                    <i data-lucide="user-plus" class="h-4 w-4"></i> Nuevo Cliente
+                </h2>
+                <form id="form-add" class="flex flex-col gap-3">
+                    <div class="flex flex-col md:flex-row gap-3">
+                        <div class="flex-1">
+                            <input type="email" id="input-email" placeholder="Email (ej: cliente@gmail.com)" required
+                                class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-yellow-400 outline-none transition">
+                        </div>
+                        <div class="flex-1">
+                            <input type="text" id="input-nombre" placeholder="Nombre (Opcional)"
+                                class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-yellow-400 outline-none transition">
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row gap-3 items-stretch">
+                        <div class="flex gap-2 items-center bg-gray-50 p-2 rounded-lg border border-gray-200 flex-1">
+                            <span class="text-sm font-bold text-gray-500 pl-2">Interesado en:</span>
+                            <select id="input-programa" class="flex-1 bg-transparent border-none p-2 focus:ring-0 font-medium text-slate-800 cursor-pointer outline-none">
+                                <option value="kronoPersonal">🏁 Krono Personal</option>
+                                <option value="kronoDual">⚡ KronoDual (1vs1)</option>
+                                <option value="tracksTelemetry">📊 Tracks Telemetry</option>
+                                <option value="actualizaciones">📢 Actualizaciones</option>
+                            </select>
+                        </div>
+                        <label class="flex items-center gap-2 cursor-pointer bg-slate-50 border border-slate-200 px-4 py-2 rounded-lg hover:bg-emerald-50 hover:border-emerald-200 transition select-none group">
+                            <input type="checkbox" id="input-has-license" class="w-5 h-5 text-emerald-600 rounded cursor-pointer focus:ring-emerald-500 border-gray-300">
+                            <span class="text-sm font-bold text-slate-600 group-hover:text-emerald-700 transition flex items-center gap-1.5">
+                                <i data-lucide="shield" class="h-4 w-4"></i> Tiene Licencia
+                            </span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="mt-1 bg-yellow-400 text-yellow-900 font-bold px-6 py-3 rounded-lg hover:bg-yellow-500 transition shadow-sm flex items-center justify-center gap-2">
+                        <i data-lucide="plus" class="h-5 w-5"></i> Añadir a la Base de Datos
+                    </button>
+                </form>
+            </div>
+
+            <!-- LISTA -->
+            <div>
+                <div class="flex justify-between items-end mb-3 px-1">
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        Total Contactos
+                        <span id="counter-pending" class="bg-slate-200 text-slate-600 text-xs px-2 py-0.5 rounded-full" title="Contactos totales en la base de datos">0</span>
+                    </h2>
+                    
+                    <!-- BARRA DE HERRAMIENTAS DE DATOS -->
+                    <div class="flex gap-2" id="data-tools">
+                        <input type="file" id="input-import-json" accept=".json" class="hidden">
+                        
+                        <button id="btn-backup-json" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1 rounded transition flex items-center gap-1 font-medium" title="Descargar Copia de Seguridad para llevar a GitHub">
+                            <i data-lucide="save" class="h-3 w-3"></i> Backup
+                        </button>
+                        
+                        <button id="btn-restore-json" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1 rounded transition flex items-center gap-1 font-medium" title="Cargar Copia de Seguridad">
+                            <i data-lucide="upload" class="h-3 w-3"></i> Restaurar
+                        </button>
+
+                        <button id="btn-export-csv" class="text-xs text-blue-600 hover:text-blue-800 flex items-center gap-1 transition hidden font-medium ml-2">
+                            <i data-lucide="file-spreadsheet" class="h-3 w-3"></i> Excel
+                        </button>
+                        
+                        <!-- NUEVO: Botón Verificar Imagen -->
+                        <input type="file" id="input-verify-image" accept="image/*" class="hidden">
+                        <button id="btn-verify-image" class="text-xs bg-indigo-100 hover:bg-indigo-200 text-indigo-700 px-2 py-1 rounded transition flex items-center gap-1 font-bold ml-1" title="Verificar licencias subiendo una imagen">
+                            <i data-lucide="image-search" class="h-3 w-3"></i> Verificar Licencias
+                        </button>
+
+                        <button id="btn-clear-all" class="text-xs text-red-400 hover:text-red-600 flex items-center gap-1 hidden ml-1">
+                            <i data-lucide="eraser" class="h-3 w-3"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BARRA DE ACCIONES MASIVAS (NUEVO) -->
+                <div id="bulk-actions" class="hidden bg-blue-50 border border-blue-200 p-3 rounded-lg mb-3 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 fade-in shadow-sm">
+                    <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                        <span id="bulk-count" class="font-bold text-blue-700 text-sm whitespace-nowrap">0 seleccionados</span>
+                        <span class="text-blue-300 hidden md:inline">|</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="window.appActions.bulkSendMail()" class="bg-indigo-600 text-white px-3 py-1.5 rounded text-sm font-bold hover:bg-indigo-700 shadow-sm transition flex items-center gap-1">
+                                <i data-lucide="send" class="h-4 w-4"></i> Enviar
+                            </button>
+                            <span class="text-blue-200">|</span>
+                            <select id="bulk-program-select" class="text-sm bg-white border border-blue-200 text-slate-700 rounded p-1.5 outline-none focus:ring-2 focus:ring-blue-400">
+                                <option value="kronoPersonal">Krono Personal</option>
+                                <option value="kronoDual">KronoDual</option>
+                                <option value="tracksTelemetry">Tracks Telemetry</option>
+                                <option value="actualizaciones">Actualizaciones</option>
+                            </select>
+                            <button onclick="window.appActions.bulkMove()" class="bg-blue-600 text-white px-3 py-1.5 rounded text-sm font-bold hover:bg-blue-700 shadow-sm transition flex items-center gap-1">
+                                <i data-lucide="folder-output" class="h-4 w-4"></i> Mover
+                            </button>
+                        </div>
+                    </div>
+                    <button onclick="window.appActions.bulkDelete()" class="text-red-500 hover:text-red-700 bg-red-50 px-2 py-1.5 rounded border border-red-200 transition flex items-center gap-1 text-sm font-medium w-full md:w-auto justify-center" title="Eliminar seleccionados">
+                        <i data-lucide="trash-2" class="h-4 w-4"></i> Borrar
+                    </button>
+                </div>
+
+                <!-- SELECCIONAR TODOS (NUEVO) -->
+                <div class="flex items-center gap-2 px-2 mb-2 hidden" id="selectAll-container">
+                    <input type="checkbox" id="checkbox-all" onchange="window.appActions.toggleAll(this)" class="w-4 h-4 rounded text-blue-600 cursor-pointer">
+                    <label for="checkbox-all" class="text-sm text-gray-500 font-medium select-none cursor-pointer">Seleccionar todos</label>
+                </div>
+
+                <div id="contacts-list" class="grid gap-3"></div>
+                
+                <div id="empty-state" class="text-center py-12 border-2 border-dashed border-gray-300 rounded-xl bg-gray-50 hidden">
+                    <p class="text-gray-400 font-medium">Base de datos vacía.</p>
+                    <p class="text-sm text-gray-400 mt-1">Añade un cliente o Restaura una Copia de Seguridad.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA: CONFIGURACIÓN -->
+        <div id="view-config" class="hidden fade-in">
+            <div class="bg-white rounded-xl shadow overflow-hidden">
+                <div class="p-6 pb-0">
+                    <h2 class="text-lg font-bold mb-4 flex items-center gap-2 text-slate-800">
+                        <i data-lucide="settings" class="h-5 w-5"></i> Editor de Plantillas
+                    </h2>
+                    <div class="flex gap-2 overflow-x-auto pb-2" id="template-tabs">
+                        <button data-template="kronoPersonal" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition bg-blue-600 text-white shadow-md">
+                            <i data-lucide="monitor" class="h-4 w-4"></i> Krono Personal
+                        </button>
+                        <button data-template="kronoDual" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition bg-gray-100 text-gray-600 hover:bg-gray-200">
+                            <i data-lucide="zap" class="h-4 w-4"></i> KronoDual
+                        </button>
+                        <button data-template="tracksTelemetry" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition bg-gray-100 text-gray-600 hover:bg-gray-200">
+                            <i data-lucide="activity" class="h-4 w-4"></i> Tracks Telemetry
+                        </button>
+                        <button data-template="actualizaciones" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition bg-gray-100 text-gray-600 hover:bg-gray-200">
+                            <i data-lucide="bell" class="h-4 w-4"></i> Actualizaciones
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="p-6 pt-4">
+                    <div class="mb-2 text-xs text-gray-500 font-medium uppercase tracking-wider" id="editor-label">
+                        Editando carta para: Krono Personal
+                    </div>
+                    <textarea id="template-editor" class="w-full h-80 p-4 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-slate-50 text-sm leading-relaxed font-mono resize-none"></textarea>
+                    
+                    <button id="btn-save-templates" class="mt-4 w-full bg-slate-800 text-white py-3 rounded-lg font-bold hover:bg-slate-900 transition flex justify-center items-center gap-2">
+                        <i data-lucide="save" class="h-5 w-5"></i> Guardar Cambios
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL -->
+    <div id="modal-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden fade-in">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-gray-800 text-white p-4 border-b flex justify-between items-center">
+                <h3 class="font-bold flex items-center gap-2" id="modal-title"></h3>
+                <button id="btn-close-modal" class="text-gray-400 hover:text-white transition"><i data-lucide="x" class="h-6 w-6"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1 space-y-4">
+                <div class="border-b pb-2">
+                    <span class="text-gray-500 text-xs font-bold uppercase mr-2">Para:</span>
+                    <span id="modal-recipient" class="text-blue-600 bg-blue-50 px-2 py-1 rounded font-mono text-sm"></span>
+                </div>
+                <div id="modal-body" class="bg-gray-50 p-4 rounded-lg border text-sm whitespace-pre-wrap font-sans text-gray-700 leading-relaxed"></div>
+            </div>
+            <div class="p-4 border-t bg-gray-50 flex justify-end gap-3 flex-wrap">
+                <button id="btn-cancel-modal" class="px-4 py-2 text-gray-600 hover:bg-gray-200 rounded-lg transition text-sm font-medium">Cancelar</button>
+                <button id="btn-copy-text" class="px-4 py-2 bg-white border text-gray-700 rounded-lg hover:bg-gray-50 transition flex items-center gap-2 text-sm shadow-sm font-medium">
+                    <i data-lucide="copy" class="h-4 w-4"></i> Copiar
+                </button>
+                <button id="btn-send-mail" class="px-6 py-2 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 shadow-lg flex items-center gap-2 text-sm">
+                    <i data-lucide="external-link" class="h-4 w-4"></i> Abrir Gmail
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VERIFICAR LICENCIAS (NUEVO) -->
+    <div id="modal-verify" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden fade-in">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-indigo-600 text-white p-4 border-b flex justify-between items-center">
+                <h3 class="font-bold flex items-center gap-2"><i data-lucide="image-search" class="h-5 w-5"></i> Analizador de Licencias (IA)</h3>
+                <button onclick="document.getElementById('modal-verify').classList.add('hidden')" class="text-indigo-200 hover:text-white transition"><i data-lucide="x" class="h-6 w-6"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1" id="verify-content">
+                <!-- Contenido dinámico -->
+            </div>
+            <div class="p-4 border-t bg-gray-50 flex justify-end gap-3 hidden" id="verify-actions">
+                <button onclick="document.getElementById('modal-verify').classList.add('hidden')" class="px-4 py-2 text-gray-600 hover:bg-gray-200 rounded-lg transition text-sm font-medium">Cancelar</button>
+                <button id="btn-delete-unlicensed" class="px-6 py-2 bg-red-600 text-white font-bold rounded-lg hover:bg-red-700 shadow-lg flex items-center gap-2 text-sm">
+                    <i data-lucide="trash-2" class="h-4 w-4"></i> Borrar Sin Licencia
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- SISTEMA DE ALMACENAMIENTO HÍBRIDO ---
+        let dbMode = 'LOCAL'; // Por defecto, asume local hasta que se demuestre lo contrario
+        let firebaseDb = null;
+        let firebaseUser = null;
+        let appId = 'slot-car-app';
+
+        // Valores por defecto
+        const DEFAULT_PLANTILLAS = {
+            kronoPersonal: `Hola,\n\n¡Gracias por tu interés en KRONO PERSONAL!\n\nEs el gestor de tiempos ideal para entrenamientos individuales...`,
+            kronoDual: `Hola,\n\n¡Qué bueno que te intereses por KRONODUAL!\n\nEste es nuestro sistema diseñado para competiciones 1vs1...`,
+            tracksTelemetry: `Hola,\n\nGracias por contactar sobre TRACKS TELEMETRY.\n\nEstás a punto de llevar el análisis de tu pista...`,
+            actualizaciones: `Hola,\n\nTe escribimos para informarte de las últimas novedades y actualizaciones de nuestros sistemas.\n\n¡Esperamos que las disfrutes!`
+        };
+
+        // Estado App
+        let contactos = [];
+        let plantillas = { ...DEFAULT_PLANTILLAS };
+        let currentTemplateKey = 'kronoPersonal';
+        let currentContactForMail = null;
+        let selectedContacts = new Set(); // <-- NUEVO: Registro de seleccionados
+
+        // --- FIX: Normalizador de programas para datos guardados antiguos ---
+        function normalizePrograma(p) {
+            if (!p) return 'kronoPersonal';
+            const str = String(p).toLowerCase().replace(/\s/g, '').replace(/_/g, '');
+            if (str.includes('personal')) return 'kronoPersonal';
+            if (str.includes('dual')) return 'kronoDual';
+            if (str.includes('track') || str.includes('telemetry')) return 'tracksTelemetry';
+            if (str.includes('actualiza') || str.includes('update')) return 'actualizaciones';
+            return p;
+        }
+
+        // Referencias DOM
+        const dom = {
+            badgeText: document.getElementById('connection-text'),
+            badgeIcon: document.querySelector('#connection-badge i'),
+            badgeContainer: document.getElementById('connection-badge'),
+            localAlert: document.getElementById('local-mode-alert'),
+            list: document.getElementById('contacts-list'),
+            empty: document.getElementById('empty-state'),
+            counter: document.getElementById('counter-pending'),
+            editor: document.getElementById('template-editor'),
+            viewBandeja: document.getElementById('view-bandeja'),
+            viewConfig: document.getElementById('view-config'),
+            modal: document.getElementById('modal-overlay'),
+            inputImport: document.getElementById('input-import-json'),
+            countKp: document.getElementById('count-kp'),
+            countKd: document.getElementById('count-kd'),
+            countTt: document.getElementById('count-tt'),
+            countAc: document.getElementById('count-ac'),
+            bulkActions: document.getElementById('bulk-actions'),
+            bulkCount: document.getElementById('bulk-count'),
+            selectAllContainer: document.getElementById('selectAll-container'),
+            checkboxAll: document.getElementById('checkbox-all')
+        };
+
+        // --- INICIALIZACIÓN ---
+        async function initApp() {
+            lucide.createIcons();
+
+            // 1. Detectar si hay configuración de Firebase (Entorno Canvas)
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    console.log("Detectado entorno Cloud/Canvas");
+                    const config = JSON.parse(__firebase_config);
+                    const app = initializeApp(config);
+                    const auth = getAuth(app);
+                    firebaseDb = getFirestore(app);
+                    appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    onAuthStateChanged(auth, (user) => {
+                        if (user) {
+                            firebaseUser = user;
+                            dbMode = 'CLOUD';
+                            setConnectionStatus('cloud');
+                            loadDataCloud();
+                        }
+                    });
+                    return; // Salimos, dejamos que Firebase maneje todo
+                } catch (e) {
+                    console.warn("Fallo al conectar Firebase, pasando a Local", e);
+                }
+            }
+            
+            // 2. Si no hay config o falló -> MODO LOCAL AUTOMÁTICO
+            dbMode = 'LOCAL';
+            setConnectionStatus('local');
+            loadDataLocal();
+        }
+
+        // --- GESTIÓN DE UI ESTADO ---
+        function setConnectionStatus(type) {
+            if (type === 'cloud') {
+                dom.badgeText.textContent = "Cloud Sync Activo";
+                dom.badgeContainer.className = "flex items-center gap-1 text-xs text-green-400 mt-1";
+                dom.badgeIcon.setAttribute('data-lucide', 'cloud');
+                dom.localAlert.classList.add('hidden');
+            } else {
+                dom.badgeText.textContent = "Modo Local (GitHub)";
+                dom.badgeContainer.className = "flex items-center gap-1 text-xs text-blue-400 mt-1";
+                dom.badgeIcon.setAttribute('data-lucide', 'hard-drive');
+                dom.localAlert.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // --- CAPA DE DATOS (CLOUD) ---
+        function loadDataCloud() {
+            // Contactos
+            onSnapshot(collection(firebaseDb, 'artifacts', appId, 'users', firebaseUser.uid, 'contacts'), (snap) => {
+                contactos = snap.docs.map(d => {
+                    const data = d.data();
+                    return { id: d.id, ...data, programa: normalizePrograma(data.programa) };
+                });
+                contactos.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+                render();
+            });
+            // Plantillas
+            onSnapshot(doc(firebaseDb, 'artifacts', appId, 'users', firebaseUser.uid, 'settings', 'templates'), (snap) => {
+                if (snap.exists()) plantillas = snap.data();
+                if (!dom.viewConfig.classList.contains('hidden')) dom.editor.value = plantillas[currentTemplateKey] || "";
+            });
+        }
+
+        async function addContactCloud(data) {
+            await addDoc(collection(firebaseDb, 'artifacts', appId, 'users', firebaseUser.uid, 'contacts'), {
+                ...data, createdAt: serverTimestamp()
+            });
+        }
+
+        async function updateContactCloud(id, data) {
+            try {
+                await updateDoc(doc(firebaseDb, 'artifacts', appId, 'users', firebaseUser.uid, 'contacts', id), data);
+            } catch (error) {
+                console.warn("Documento no encontrado para actualizar. Creándolo a partir de los datos locales...", error);
+                const contact = contactos.find(c => c.id === id);
+                if (contact) {
+                    await setDoc(doc(firebaseDb, 'artifacts', appId, 'users', firebaseUser.uid, 'contacts', id), { ...contact, ...data });
+                }
+            }
+        }
+
+        async function deleteContactCloud(id) {
+            try {
+                await deleteDoc(doc(firebaseDb, 'artifacts', appId, 'users', firebaseUser.uid, 'contacts', id));
+            } catch (error) {
+                console.warn("Documento no encontrado al intentar borrar:", error);
+            }
+        }
+
+        async function saveTemplatesCloud() {
+            await setDoc(doc(firebaseDb, 'artifacts', appId, 'users', firebaseUser.uid, 'settings', 'templates'), plantillas);
+        }
+
+        // --- CAPA DE DATOS (LOCAL) ---
+        function loadDataLocal() {
+            // Cargar de localStorage
+            const localContacts = localStorage.getItem('slot_contacts');
+            const localTemplates = localStorage.getItem('slot_templates');
+            
+            if (localContacts) {
+                const parsed = JSON.parse(localContacts);
+                // Normalizar datos antiguos
+                contactos = parsed.map(c => ({...c, programa: normalizePrograma(c.programa)}));
+                localStorage.setItem('slot_contacts', JSON.stringify(contactos));
+            }
+
+            if (localTemplates) plantillas = JSON.parse(localTemplates);
+            
+            render();
+        }
+
+        function saveLocal() {
+            localStorage.setItem('slot_contacts', JSON.stringify(contactos));
+            localStorage.setItem('slot_templates', JSON.stringify(plantillas));
+            render();
+        }
+
+        async function addContactLocal(data) {
+            const newContact = { 
+                ...data, 
+                id: 'local_' + Date.now(), 
+                createdAt: { seconds: Date.now() / 1000 } 
+            };
+            contactos.unshift(newContact);
+            saveLocal();
+        }
+
+        async function updateContactLocal(id, data) {
+            contactos = contactos.map(c => c.id === id ? { ...c, ...data } : c);
+            saveLocal();
+        }
+
+        async function deleteContactLocal(id) {
+            contactos = contactos.filter(c => c.id !== id);
+            saveLocal();
+        }
+
+        async function saveTemplatesLocal() {
+            saveLocal(); 
+        }
+
+        // --- RENDER ---
+        function render() {
+            dom.list.innerHTML = '';
+            
+            // AHORA CUENTA TODOS, NO SOLO LOS PENDIENTES
+            dom.counter.textContent = contactos.length;
+            
+            // Actualizar Contadores Masivos (Contar SOLO los que tienen licencia)
+            const kp = contactos.filter(c => c.programa === 'kronoPersonal' && c.hasLicense);
+            const kd = contactos.filter(c => c.programa === 'kronoDual' && c.hasLicense);
+            const tt = contactos.filter(c => c.programa === 'tracksTelemetry' && c.hasLicense);
+            const ac = contactos.filter(c => c.programa === 'actualizaciones' && c.hasLicense);
+            dom.countKp.textContent = kp.length;
+            dom.countKd.textContent = kd.length;
+            dom.countTt.textContent = tt.length;
+            if(dom.countAc) dom.countAc.textContent = ac.length;
+
+            // Botones Herramientas
+            const btnClear = document.getElementById('btn-clear-all');
+            const btnExport = document.getElementById('btn-export-csv');
+
+            if(contactos.length > 0) {
+                dom.empty.classList.add('hidden');
+                btnClear.classList.remove('hidden');
+                btnExport.classList.remove('hidden');
+                dom.selectAllContainer.classList.remove('hidden');
+                dom.checkboxAll.checked = selectedContacts.size === contactos.length;
+            } else {
+                dom.empty.classList.remove('hidden');
+                btnClear.classList.add('hidden');
+                btnExport.classList.add('hidden');
+                dom.selectAllContainer.classList.add('hidden');
+                selectedContacts.clear();
+            }
+
+            // Mostrar/Ocultar barra de acciones masivas
+            if (selectedContacts.size > 0) {
+                dom.bulkActions.classList.remove('hidden');
+                dom.bulkCount.textContent = `${selectedContacts.size} seleccionado${selectedContacts.size > 1 ? 's' : ''}`;
+            } else {
+                dom.bulkActions.classList.add('hidden');
+            }
+
+            contactos.forEach(c => {
+                const el = document.createElement('div');
+                const info = getProgramInfo(c.programa);
+                const isDone = c.estado === 'procesado';
+                const isSelected = selectedContacts.has(c.id);
+                
+                // Mantenemos el estilo verde para los procesados en la lista individual
+                el.className = `bg-white rounded-xl p-5 shadow-sm border-l-4 transition-all ${isDone ? 'border-green-400 bg-gray-50 opacity-60' : 'border-slate-800'} ${isSelected ? 'ring-2 ring-blue-400 bg-blue-50/50' : ''}`;
+                el.innerHTML = `
+                    <div class="flex items-start gap-3 mb-3">
+                        <div class="mt-0.5">
+                            <input type="checkbox" onchange="window.appActions.toggleSelect('${c.id}', this.checked)" ${isSelected ? 'checked' : ''} class="w-4 h-4 cursor-pointer">
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                        <h3 class="font-bold text-lg text-gray-900 leading-none">${escapeHtml(c.nombre)}</h3>
+                                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${info.color}">${info.name}</span>
+                                        <label class="flex items-center gap-1.5 ml-1 cursor-pointer bg-slate-50 border border-slate-200 px-2 py-1 rounded-md hover:bg-slate-100 transition select-none">
+                                            <input type="checkbox" onchange="window.appActions.setLicense('${c.id}', this.checked)" ${c.hasLicense ? 'checked' : ''} class="w-3.5 h-3.5 text-emerald-600 rounded cursor-pointer focus:ring-emerald-500 border-gray-300">
+                                            <span class="text-xs font-bold uppercase ${c.hasLicense ? 'text-emerald-700' : 'text-slate-500'}">
+                                                ${c.hasLicense ? '<i data-lucide="shield-check" class="h-3 w-3 inline mb-0.5 mr-0.5"></i>Licencia' : '<i data-lucide="shield" class="h-3 w-3 inline mb-0.5 mr-0.5"></i>Sin Licencia'}
+                                            </span>
+                                        </label>
+                                    </div>
+                                    <p class="text-sm text-gray-500 font-mono">${escapeHtml(c.email)}</p>
+                                </div>
+                                <span class="text-xs font-bold text-gray-400">${c.fecha}</span>
+                            </div>
+                        </div>
+                    </div>
+                    ${isDone ? `
+                        <div class="flex items-center gap-2 text-green-700 font-bold bg-green-100 p-2 rounded-lg justify-center border border-green-200 text-sm ml-7">
+                            <i data-lucide="check-circle" class="h-4 w-4"></i> Procesado
+                        </div>
+                    ` : `
+                        <div class="flex gap-2 ml-7">
+                            <button onclick="window.appActions.prepare('${c.id}')" class="flex-1 bg-slate-800 text-white py-2.5 rounded-lg font-semibold flex items-center justify-center gap-2 hover:bg-slate-900 shadow-md transition text-sm">
+                                <i data-lucide="send" class="h-4 w-4"></i> Generar
+                            </button>
+                            <button onclick="window.appActions.delete('${c.id}')" class="w-10 flex items-center justify-center bg-gray-100 text-gray-400 rounded-lg hover:text-red-500 hover:bg-red-50 transition">
+                                <i data-lucide="trash-2" class="h-4 w-4"></i>
+                            </button>
+                        </div>
+                    `}
+                `;
+                dom.list.appendChild(el);
+            });
+            lucide.createIcons();
+        }
+
+        // --- HANDLERS UI ---
+        document.getElementById('form-add').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('input-email').value;
+            const nombre = document.getElementById('input-nombre').value;
+            const rawPrograma = document.getElementById('input-programa').value;
+            const programa = normalizePrograma(rawPrograma); // Asegurar formato estricto
+            const hasLicense = document.getElementById('input-has-license').checked;
+            
+            if(!email) return;
+
+            const data = {
+                email, nombre: nombre || 'Usuario', programa,
+                asunto: `Info: ${getProgramInfo(programa).name}`,
+                fecha: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),
+                estado: 'pendiente',
+                hasLicense: hasLicense
+            };
+
+            if (dbMode === 'CLOUD') await addContactCloud(data);
+            else await addContactLocal(data);
+
+            e.target.reset();
+            document.getElementById('input-programa').value = programa; // Mantener selección
+        });
+
+        // Toggle Vistas
+        const btnView = document.getElementById('btn-toggle-view');
+        btnView.addEventListener('click', () => {
+            const isConfig = !dom.viewConfig.classList.contains('hidden');
+            if (isConfig) {
+                dom.viewConfig.classList.add('hidden');
+                dom.viewBandeja.classList.remove('hidden');
+                document.getElementById('view-text').textContent = "Configuración";
+                btnView.innerHTML = `<i data-lucide="settings" class="h-4 w-4"></i> <span id="view-text">Configuración</span>`;
+            } else {
+                dom.viewBandeja.classList.add('hidden');
+                dom.viewConfig.classList.remove('hidden');
+                document.getElementById('view-text').textContent = "Volver";
+                btnView.innerHTML = `<i data-lucide="arrow-left" class="h-4 w-4"></i> <span id="view-text">Volver</span>`;
+                loadEditor(currentTemplateKey);
+            }
+            lucide.createIcons();
+        });
+
+        // Tabs Config
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => loadEditor(btn.dataset.template));
+        });
+
+        function loadEditor(key) {
+            currentTemplateKey = key;
+            // Estilos Tabs
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                const active = b.dataset.template === key;
+                b.className = `tab-btn px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition ${active ? 'bg-blue-600 text-white shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`;
+            });
+            dom.editor.value = plantillas[key] || "";
+            document.getElementById('editor-label').textContent = `Editando: ${getProgramInfo(key).name}`;
+            lucide.createIcons();
+        }
+
+        // Guardar Plantillas
+        document.getElementById('btn-save-templates').addEventListener('click', async () => {
+            plantillas[currentTemplateKey] = dom.editor.value;
+            if (dbMode === 'CLOUD') await saveTemplatesCloud();
+            else await saveTemplatesLocal();
+            
+            alert('Plantilla guardada correctamente');
+        });
+
+        // Botón Limpiar Todo
+        document.getElementById('btn-clear-all').addEventListener('click', async () => {
+            if(confirm("¿Estás seguro de borrar TODA la lista?")) {
+                if(dbMode === 'LOCAL') {
+                    contactos = [];
+                    saveLocal();
+                } else {
+                    alert("En modo Cloud, por seguridad, borra uno a uno.");
+                }
+            }
+        });
+
+        // --- SISTEMA BACKUP / IMPORTAR / EXPORTAR ---
+        
+        // 1. Exportar CSV (Excel)
+        document.getElementById('btn-export-csv').addEventListener('click', () => {
+            if (contactos.length === 0) { alert("No hay datos."); return; }
+            
+            const headers = ["ID", "Nombre", "Email", "Programa", "Fecha", "Estado"];
+            const escapeCSV = (f) => `"${String(f || "").replace(/"/g, '""')}"`;
+
+            const rows = contactos.map(c => [
+                c.id, c.nombre, c.email, getProgramInfo(c.programa).name, c.fecha, c.estado
+            ]);
+            const csvContent = [headers.join(","), ...rows.map(r => r.map(escapeCSV).join(","))].join("\n");
+            
+            downloadFile(csvContent, `contactos_slot_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv');
+        });
+
+        // 2. BACKUP JSON (Guardar todo)
+        document.getElementById('btn-backup-json').addEventListener('click', () => {
+            const backup = {
+                version: 1,
+                date: new Date().toISOString(),
+                contacts: contactos,
+                templates: plantillas
+            };
+            const jsonContent = JSON.stringify(backup, null, 2);
+            downloadFile(jsonContent, `BACKUP_SLOT_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+        });
+
+        // 3. RESTAURAR JSON (Cargar todo)
+        document.getElementById('btn-restore-json').addEventListener('click', () => {
+            if(contactos.length > 0 && !confirm("Esto SOBRESCRIBIRÁ tus contactos actuales en pantalla. ¿Seguir?")) return;
+            dom.inputImport.click();
+        });
+
+        dom.inputImport.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if(!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async (event) => {
+                try {
+                    const data = JSON.parse(event.target.result);
+                    if(data.contacts && Array.isArray(data.contacts)) {
+                        if(dbMode === 'LOCAL') {
+                            contactos = data.contacts;
+                            if(data.templates) plantillas = data.templates;
+                            saveLocal();
+                            alert("✅ Backup restaurado correctamente. Tus datos están listos.");
+                            render();
+                        } else {
+                            if(confirm("Estás en modo Cloud. ¿Deseas subir todos los contactos de este backup a tu base de datos en la nube? (Los datos existentes con el mismo ID se actualizarán)")) {
+                                const btn = document.getElementById('btn-restore-json');
+                                const originalHtml = btn.innerHTML;
+                                btn.innerHTML = `<i data-lucide="loader-2" class="h-3 w-3 animate-spin"></i> Subiendo...`;
+                                
+                                const promises = data.contacts.map(c => {
+                                    return setDoc(doc(firebaseDb, 'artifacts', appId, 'users', firebaseUser.uid, 'contacts', c.id), c);
+                                });
+                                
+                                if (data.templates) {
+                                    plantillas = data.templates;
+                                    promises.push(saveTemplatesCloud());
+                                }
+                                
+                                await Promise.all(promises);
+                                btn.innerHTML = originalHtml;
+                                alert("✅ Backup importado y subido a la nube correctamente.");
+                                lucide.createIcons();
+                            }
+                        }
+                    } else {
+                        alert("❌ El archivo no parece un backup válido.");
+                    }
+                } catch(err) {
+                    alert("❌ Error al leer el archivo: " + err.message);
+                }
+                dom.inputImport.value = ''; // Reset
+            };
+            reader.readAsText(file);
+        });
+
+        function downloadFile(content, fileName, mimeType) {
+            const blob = new Blob([content], { type: `${mimeType};charset=utf-8;` });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", fileName);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+
+        // --- ACCIONES GLOBALES (Window) ---
+        window.appActions = {
+            // NUEVA FUNCIÓN: Toggle Licencia Manual
+            setLicense: async (id, isChecked) => {
+                if (dbMode === 'CLOUD') await updateContactCloud(id, { hasLicense: isChecked });
+                else await updateContactLocal(id, { hasLicense: isChecked });
+            },
+
+            // NUEVAS FUNCIONES MASIVAS
+            toggleSelect: (id, isChecked) => {
+                if (isChecked) selectedContacts.add(id);
+                else selectedContacts.delete(id);
+                render();
+            },
+            toggleAll: (checkbox) => {
+                if (checkbox.checked) {
+                    contactos.forEach(c => selectedContacts.add(c.id));
+                } else {
+                    selectedContacts.clear();
+                }
+                render();
+            },
+            bulkMove: async () => {
+                const newProgram = document.getElementById('bulk-program-select').value;
+                if(confirm(`¿Mover los ${selectedContacts.size} contactos seleccionados a ${getProgramInfo(newProgram).name}?`)) {
+                    const promises = [];
+                    selectedContacts.forEach(id => {
+                        if (dbMode === 'CLOUD') promises.push(updateContactCloud(id, { programa: newProgram }));
+                        else promises.push(updateContactLocal(id, { programa: newProgram }));
+                    });
+                    await Promise.all(promises);
+                    selectedContacts.clear();
+                    render();
+                }
+            },
+            bulkDelete: async () => {
+                if(confirm(`¿Eliminar de forma permanente los ${selectedContacts.size} contactos seleccionados?`)) {
+                    const promises = [];
+                    selectedContacts.forEach(id => {
+                        if (dbMode === 'CLOUD') promises.push(deleteContactCloud(id));
+                        else promises.push(deleteContactLocal(id));
+                    });
+                    await Promise.all(promises);
+                    selectedContacts.clear();
+                    render();
+                }
+            },
+            bulkSendMail: () => {
+                const targets = contactos.filter(c => selectedContacts.has(c.id));
+                if (targets.length === 0) return;
+                
+                // Usamos la plantilla del primer contacto seleccionado como referencia
+                const programRef = targets[0].programa;
+                const info = getProgramInfo(programRef);
+                const body = plantillas[programRef] || "Hola, adjuntamos información.";
+                const emails = targets.map(c => c.email).join(',');
+                
+                const proceed = confirm(`⚠️ Se abrirá el correo para ${targets.length} contactos.\n\nPor defecto, se usará la plantilla de "${info.name}" (del primer contacto seleccionado).\n\nRevisa que los correos se envíen en CCO (Copia Oculta) por seguridad.`);
+                if(!proceed) return;
+
+                const link = `mailto:?bcc=${emails}&subject=${encodeURIComponent("Info: " + info.name)}&body=${encodeURIComponent(body)}`;
+                window.open(link, '_blank');
+                
+                setTimeout(() => {
+                    if(confirm("¿Se han enviado correctamente y en CCO?\n\nSi aceptas, se marcarán todos los seleccionados como 'Procesados'.")) {
+                        const promises = targets.map(c => {
+                            if (dbMode === 'CLOUD') return updateContactCloud(c.id, { estado: 'procesado' });
+                            else return updateContactLocal(c.id, { estado: 'procesado' });
+                        });
+                        Promise.all(promises).then(() => {
+                            selectedContacts.clear();
+                            render();
+                        });
+                    }
+                }, 1000);
+            },
+            
+            // FUNCIONES EXISTENTES
+            delete: async (id) => {
+                if(confirm("¿Eliminar?")) {
+                    if (dbMode === 'CLOUD') await deleteContactCloud(id);
+                    else await deleteContactLocal(id);
+                }
+            },
+            prepare: (id) => {
+                const c = contactos.find(x => x.id === id);
+                if(!c) return;
+                currentContactForMail = c;
+                
+                document.getElementById('modal-title').textContent = c.asunto;
+                document.getElementById('modal-recipient').textContent = c.email;
+                document.getElementById('modal-body').textContent = plantillas[c.programa] || "";
+                dom.modal.classList.remove('hidden');
+            },
+            
+            // NUEVO: FUNCIONES MASIVAS MODIFICADAS CON ALERTAS DE PRIVACIDAD
+            copyMassEmails: (type) => {
+                // Coger SOLO los pendientes (evitar enviar a procesados)
+                const targets = contactos.filter(c => c.programa === type && c.estado !== 'procesado');
+                if(targets.length === 0) { alert("No hay destinatarios pendientes para este programa."); return; }
+                const emails = targets.map(c => c.email).join('; ');
+                navigator.clipboard.writeText(emails);
+                
+                // ALERTA DE SEGURIDAD LOPD
+                alert(`⚠️ ¡ATENCIÓN A LA PRIVACIDAD!\n\nSe han copiado ${targets.length} emails.\n\nEs OBLIGATORIO que los pegues en la casilla CCO (Copia Oculta) de tu gestor de correo para no revelar los datos de los clientes a otras personas.`);
+            },
+            
+            sendMassEmail: (type) => {
+                // Coger SOLO los pendientes (evitar enviar a procesados)
+                const targets = contactos.filter(c => c.programa === type && c.estado !== 'procesado');
+                if(targets.length === 0) { alert("No hay destinatarios pendientes."); return; }
+                
+                // CONFIRMACIÓN DE SEGURIDAD ANTES DE ABRIR EL CORREO
+                const proceed = confirm("⚠️ AVISO DE PRIVACIDAD (LOPD):\n\nEl sistema intentará colocar los correos en CCO (Copia Oculta). Sin embargo, algunos programas de correo fallan y los ponen en 'Para' (visibles para todos).\n\nPOR FAVOR, REVISA QUE ESTÉN EN CCO ANTES DE ENVIAR.\n\n¿Quieres continuar y abrir tu gestor de correo?");
+                if(!proceed) return;
+
+                const emails = targets.map(c => c.email).join(',');
+                const info = getProgramInfo(type);
+                const body = plantillas[type] || "Hola, adjuntamos información.";
+                
+                // Intento abrir cliente de correo con BCC
+                const link = `mailto:?bcc=${emails}&subject=${encodeURIComponent("Info: " + info.name)}&body=${encodeURIComponent(body)}`;
+                
+                window.open(link, '_blank');
+                
+                // PREGUNTAR ANTES DE MARCAR COMO PROCESADOS
+                setTimeout(() => {
+                    if(confirm("¿Los correos estaban correctamente ocultos (en CCO) y ya los has enviado?\n\nSi pulsas Aceptar, se marcarán como 'Procesados' en la lista.")) {
+                        targets.forEach(async c => {
+                             if (dbMode === 'CLOUD') await updateContactCloud(c.id, { estado: 'procesado' });
+                             else await updateContactLocal(c.id, { estado: 'procesado' });
+                        });
+                    }
+                }, 1000);
+            }
+        };
+
+        // Modal Actions
+        const closeModal = () => dom.modal.classList.add('hidden');
+        document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+        document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+
+        document.getElementById('btn-copy-text').addEventListener('click', () => {
+            navigator.clipboard.writeText(document.getElementById('modal-body').textContent);
+            alert("Copiado!");
+        });
+
+        document.getElementById('btn-send-mail').addEventListener('click', async () => {
+            if (!currentContactForMail) return;
+            const link = `mailto:${currentContactForMail.email}?subject=${encodeURIComponent(currentContactForMail.asunto)}&body=${encodeURIComponent(document.getElementById('modal-body').textContent)}`;
+            window.open(link, '_blank');
+            
+            // Marcar procesado
+            if (dbMode === 'CLOUD') await updateContactCloud(currentContactForMail.id, { estado: 'procesado' });
+            else await updateContactLocal(currentContactForMail.id, { estado: 'procesado' });
+            
+            closeModal();
+        });
+
+        // Helpers
+        function getProgramInfo(k) {
+            const map = {
+                kronoPersonal: { name: 'Krono Personal', color: 'bg-blue-100 text-blue-800 border-blue-200' },
+                kronoDual: { name: 'KronoDual', color: 'bg-purple-100 text-purple-800 border-purple-200' },
+                tracksTelemetry: { name: 'Tracks Telemetry', color: 'bg-orange-100 text-orange-800 border-orange-200' },
+                actualizaciones: { name: 'Actualizaciones', color: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+            };
+            return map[k] || { name: 'Otro', color: 'bg-gray-100' };
+        }
+        function escapeHtml(text) {
+            if (!text) return text;
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        // --- SISTEMA DE VERIFICACIÓN POR IA (NUEVO) ---
+        async function fetchGeminiWithRetry(base64Data, mimeType) {
+            const apiKey = ""; // API Key se inyecta en el entorno
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: "Analiza esta imagen y extrae todos los correos electrónicos que aparezcan. Determina, según el contexto de la imagen (por ejemplo marcas de check, cruces, texto de estado, colores), si cada correo tiene una licencia activa o válida. Devuelve ÚNICAMENTE un array JSON válido de objetos con las propiedades 'email' (cadena) y 'hasLicense' (booleano)." },
+                        { inlineData: { mimeType: mimeType, data: base64Data } }
+                    ]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                email: { type: "STRING" },
+                                hasLicense: { type: "BOOLEAN" }
+                            }
+                        }
+                    }
+                }
+            };
+
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            for (let attempt = 0; attempt < 6; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    const result = await response.json();
+                    return JSON.parse(result.candidates[0].content.parts[0].text);
+                } catch (error) {
+                    if (attempt === 5) throw error;
+                    await new Promise(res => setTimeout(res, delays[attempt]));
+                }
+            }
+        }
+
+        let contactsToDelete = [];
+
+        document.getElementById('btn-verify-image').addEventListener('click', () => {
+            document.getElementById('input-verify-image').click();
+        });
+
+        document.getElementById('input-verify-image').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const modal = document.getElementById('modal-verify');
+            const content = document.getElementById('verify-content');
+            const actions = document.getElementById('verify-actions');
+            
+            modal.classList.remove('hidden');
+            actions.classList.add('hidden');
+            content.innerHTML = `<div class="flex flex-col items-center justify-center py-8"><div class="loader mb-4 border-indigo-200 border-t-indigo-600"></div><p class="text-indigo-600 font-bold">Analizando imagen con IA...</p><p class="text-sm text-gray-500 mt-2 text-center">Buscando correos y verificando estado de licencias.<br>Esto puede tardar unos segundos.</p></div>`;
+
+            try {
+                const reader = new FileReader();
+                reader.onload = async (event) => {
+                    const base64String = event.target.result.split(',')[1];
+                    const mimeType = file.type;
+                    
+                    try {
+                        const extractedData = await fetchGeminiWithRetry(base64String, mimeType);
+                        processLicenseData(extractedData);
+                    } catch (err) {
+                        content.innerHTML = `<div class="text-red-500 p-4 bg-red-50 rounded border border-red-200"><strong class="block mb-1">Error al analizar la imagen:</strong> ${err.message}</div>`;
+                    }
+                };
+                reader.readAsDataURL(file);
+            } catch (error) {
+                 content.innerHTML = `<div class="text-red-500 p-4 bg-red-50 rounded border border-red-200">Error: ${error.message}</div>`;
+            }
+            
+            e.target.value = ''; // Resetear el input file
+        });
+
+        function processLicenseData(data) {
+            const content = document.getElementById('verify-content');
+            const actions = document.getElementById('verify-actions');
+            contactsToDelete = [];
+
+            if (!data || data.length === 0) {
+                content.innerHTML = `<p class="text-gray-500 text-center py-4">No se encontraron correos en la imagen o la IA no pudo procesarla correctamente.</p>`;
+                return;
+            }
+
+            let html = `<h4 class="font-bold mb-3 text-slate-800">Resultados del análisis (${data.length} correos detectados):</h4><ul class="space-y-2 max-h-64 overflow-y-auto pr-2">`;
+            
+            let foundUnlicensedInDb = 0;
+
+            data.forEach(item => {
+                const email = item.email.toLowerCase().trim();
+                const hasLicense = item.hasLicense;
+                
+                // Buscar en BD actual
+                const dbContact = contactos.find(c => c.email.toLowerCase().trim() === email);
+                
+                if (dbContact) {
+                    if (hasLicense) {
+                        html += `<li class="flex justify-between items-center p-2 bg-green-50 border border-green-200 rounded text-sm"><span class="font-mono text-green-800 truncate" title="${email}">${email}</span> <span class="bg-green-200 text-green-800 px-2 py-0.5 rounded text-[10px] font-bold uppercase whitespace-nowrap ml-2">Licencia Activa</span></li>`;
+                    } else {
+                        html += `<li class="flex justify-between items-center p-2 bg-red-50 border border-red-200 rounded text-sm"><span class="font-mono text-red-800 truncate" title="${email}">${email}</span> <span class="bg-red-200 text-red-800 px-2 py-0.5 rounded text-[10px] font-bold uppercase whitespace-nowrap ml-2">Sin Licencia</span></li>`;
+                        contactsToDelete.push(dbContact.id);
+                        foundUnlicensedInDb++;
+                    }
+                } else {
+                    html += `<li class="flex justify-between items-center p-2 bg-gray-50 border border-gray-200 rounded text-sm"><span class="font-mono text-gray-500 truncate" title="${email}">${email}</span> <span class="text-gray-400 text-[10px] uppercase font-bold whitespace-nowrap ml-2">No en BD</span></li>`;
+                }
+            });
+
+            html += `</ul>`;
+
+            if (foundUnlicensedInDb > 0) {
+                html += `<div class="mt-4 p-3 bg-red-100 text-red-800 rounded-lg text-sm border border-red-200">
+                    Se han encontrado <strong>${foundUnlicensedInDb}</strong> contactos en tu lista que <strong class="underline">no tienen licencia</strong> según la imagen. ¿Deseas eliminarlos de la base de datos?
+                </div>`;
+                actions.classList.remove('hidden');
+            } else {
+                html += `<div class="mt-4 p-3 bg-blue-50 text-blue-800 rounded-lg text-sm border border-blue-200">Todo en orden. No hay contactos sin licencia detectados en tu base de datos actual.</div>`;
+            }
+
+            content.innerHTML = html;
+        }
+
+        document.getElementById('btn-delete-unlicensed').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-delete-unlicensed');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="loader-2" class="h-4 w-4 animate-spin"></i> Borrando...`;
+            btn.disabled = true;
+
+            try {
+                const promises = contactsToDelete.map(id => {
+                    if (dbMode === 'CLOUD') return deleteContactCloud(id);
+                    else return deleteContactLocal(id);
+                });
+
+                await Promise.all(promises);
+                
+                // Deseleccionarlos si estaban en la lista de masivos
+                contactsToDelete.forEach(id => selectedContacts.delete(id));
+                
+                render(); // Refrescar UI detrás
+                
+                // Mostrar éxito en el modal
+                document.getElementById('verify-actions').classList.add('hidden');
+                document.getElementById('verify-content').innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-6 text-center">
+                        <div class="h-12 w-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-4">
+                            <i data-lucide="check" class="h-6 w-6"></i>
+                        </div>
+                        <h4 class="text-lg font-bold text-gray-800">¡Limpieza completada!</h4>
+                        <p class="text-gray-600 mt-2">Se han eliminado ${contactsToDelete.length} contactos sin licencia.</p>
+                        <button onclick="document.getElementById('modal-verify').classList.add('hidden')" class="mt-6 px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-bold transition">Aceptar</button>
+                    </div>
+                `;
+                lucide.createIcons();
+                
+            } catch (err) {
+                document.getElementById('verify-content').innerHTML = `<div class="text-red-500 p-4 bg-red-50 rounded border border-red-200">Error al borrar: ${err.message}</div>`;
+                btn.innerHTML = `<i data-lucide="trash-2" class="h-4 w-4"></i> Reintentar`;
+                btn.disabled = false;
+                lucide.createIcons();
+            }
+        });
+
+        // Start
+        initApp();
+
+    </script>
+</body>
+</html>
