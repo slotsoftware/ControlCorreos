@@ -343,10 +343,54 @@
         </div>
     </div>
 
+    <!-- MODAL DIÁLOGOS PERSONALIZADOS (Reemplazo alert/confirm) -->
+    <div id="custom-dialog" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden fade-in">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm overflow-hidden flex flex-col">
+            <div class="p-6 text-center">
+                <p id="custom-dialog-message" class="text-gray-800 text-sm mb-6 whitespace-pre-wrap"></p>
+                <div class="flex justify-center gap-3">
+                    <button id="custom-dialog-cancel" class="hidden px-4 py-2 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition text-sm font-medium">Cancelar</button>
+                    <button id="custom-dialog-ok" class="px-6 py-2 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 shadow-lg transition text-sm">Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Función auxiliar para reemplazar window.alert y window.confirm
+        window.showDialog = function(message, isConfirm = false) {
+            return new Promise((resolve) => {
+                const dialog = document.getElementById('custom-dialog');
+                const msgEl = document.getElementById('custom-dialog-message');
+                const btnOk = document.getElementById('custom-dialog-ok');
+                const btnCancel = document.getElementById('custom-dialog-cancel');
+
+                msgEl.textContent = message;
+                dialog.classList.remove('hidden');
+
+                if (isConfirm) {
+                    btnCancel.classList.remove('hidden');
+                } else {
+                    btnCancel.classList.add('hidden');
+                }
+
+                const cleanup = () => {
+                    dialog.classList.add('hidden');
+                    btnOk.removeEventListener('click', onOk);
+                    btnCancel.removeEventListener('click', onCancel);
+                };
+
+                const onOk = () => { cleanup(); resolve(true); };
+                const onCancel = () => { cleanup(); resolve(false); };
+
+                btnOk.addEventListener('click', onOk);
+                btnCancel.addEventListener('click', onCancel);
+            });
+        };
 
         // --- SISTEMA DE ALMACENAMIENTO HÍBRIDO ---
         let dbMode = 'LOCAL'; // Por defecto, asume local hasta que se demuestre lo contrario
@@ -356,9 +400,9 @@
 
         // Valores por defecto
         const DEFAULT_PLANTILLAS = {
-            kronoPersonal: `Hola,\n\n¡Gracias por tu interés en KRONO PERSONAL!\n\nEs el gestor de tiempos ideal para entrenamientos individuales...`,
-            kronoDual: `Hola,\n\n¡Qué bueno que te intereses por KRONODUAL!\n\nEste es nuestro sistema diseñado para competiciones 1vs1...`,
-            tracksTelemetry: `Hola,\n\nGracias por contactar sobre TRACKS TELEMETRY.\n\nEstás a punto de llevar el análisis de tu pista...`,
+            kronoPersonal: `Hola,  Juan Rayo\n\n¡Qué bueno que te intereses por KRONO PERSONAL TV!\n\nKRONO PERSONAL V.4.0 es una innovadora aplicación de cronometraje y telemetría que transforma la cámara de tu dispositivo en un fotodetector profesional. Utiliza algoritmos de visión por IA para registrar automáticamente el paso de los vehículos, midiendo tiempos, deltas y velocidades con extrema precisión. Permite configurar modos de carrera por vueltas o tiempo, ofreciendo análisis avanzados de consistencia y asistencia auditiva con voz de ingeniero. Destaca por su espectacular "Modo TV", que sincroniza un panel de telemetría inmersivo y personalizable en una segunda pantalla vía nube. Incluye gestión de pilotos, historiales exportables a Excel, penalizaciones por salida nula y un ranking global integrado. Es la herramienta definitiva para competiciones de slot y radiocontrol, combinando tecnología de vanguardia con un diseño de alta competición.\n\nForma de Pago: Bizum de 10 euros al 686 16 60 07. Una vez Enviado, llegará un correo con las claves para activar la Aplicación. Gracias.\n\nPara mas información pulsa en este enlace.\nhttps://slotsoftware.github.io/Web/`,
+            kronoDual: `Hola, VicRacingES\n\n¡Qué bueno que te intereses por KRONODUAL TV!\n\nKronoDual V.4.0 es el sistema de cronometraje y telemetría definitivo para tus carreras de slot y Scalextric. Utilizando la cámara de tu dispositivo y tecnología de visión artificial, detecta el paso de los coches a 30fps sin necesidad de hardware adicional. Disfruta de modos de juego para 1 o 2 jugadores, registrando tiempos por vuelta, velocidad media, consistencia y récords con precisión milimétrica. Conecta cualquier Smart TV o monitor secundario a través de la nube para mostrar un espectacular panel de telemetría en tiempo real. Mantén el control total de la carrera con avisos por voz, alertas de salidas nulas, gestión de banderas amarillas y un sistema anti-rebotes inteligente. Al finalizar cada duelo, un innovador comentarista impulsado por IA analizará tu rendimiento y podrás exportar todos los datos a formato CSV. Transforma tu pista casera en un circuito profesional de alta competición con una configuración rápida, intuitiva y completamente personalizable.\n\nForma de Pago: Bizum de 15 euros al 686 16 60 07. Una vez Enviado, llegará un correo con las claves para activar la Aplicación. Gracias.\n\nPara mas información pulsa en este enlace.\nhttps://slotsoftware.github.io/Web/`,
+            tracksTelemetry: `Hola,  Alejandro Deniz\n\nGracias por contactar sobre TRACKS TELEMETRY.\n\nEstás a punto de llevar el análisis de tu pista a limites increibles, desde el Diseño en 2D, analógico, Digital, Rally y Muticarril hasta 8 carriles,transformado tu Diseño en un motor potente en 3D, con controles de Motores, Neumáticos, Piñones, Coronas, Peso, Voltage. Comunidad en la Web para compartir Circuitos, Visores de Coches Reales, Decoraciones de Circuitos y. mucho más.\n\nForma de Pago: Bizum de 20 euros al 686 16 60 07. Una vez Enviado, llegará un correo con las claves para activar la Aplicación. Gracias.\n\nPara mas información pulsa en este enlace.\nhttps://slotsoftware.github.io/Web/`,
             actualizaciones: `Hola,\n\nTe escribimos para informarte de las últimas novedades y actualizaciones de nuestros sistemas.\n\n¡Esperamos que las disfrutes!`
         };
 
@@ -719,17 +763,18 @@
             if (dbMode === 'CLOUD') await saveTemplatesCloud();
             else await saveTemplatesLocal();
             
-            alert('Plantilla guardada correctamente');
+            await window.showDialog('Plantilla guardada correctamente');
         });
 
         // Botón Limpiar Todo
         document.getElementById('btn-clear-all').addEventListener('click', async () => {
-            if(confirm("¿Estás seguro de borrar TODA la lista?")) {
+            const confirmDelete = await window.showDialog("¿Estás seguro de borrar TODA la lista?", true);
+            if(confirmDelete) {
                 if(dbMode === 'LOCAL') {
                     contactos = [];
                     saveLocal();
                 } else {
-                    alert("En modo Cloud, por seguridad, borra uno a uno.");
+                    await window.showDialog("En modo Cloud, por seguridad, borra uno a uno.");
                 }
             }
         });
@@ -737,8 +782,8 @@
         // --- SISTEMA BACKUP / IMPORTAR / EXPORTAR ---
         
         // 1. Exportar CSV (Excel)
-        document.getElementById('btn-export-csv').addEventListener('click', () => {
-            if (contactos.length === 0) { alert("No hay datos."); return; }
+        document.getElementById('btn-export-csv').addEventListener('click', async () => {
+            if (contactos.length === 0) { await window.showDialog("No hay datos."); return; }
             
             const headers = ["ID", "Nombre", "Email", "Programa", "Fecha", "Estado"];
             const escapeCSV = (f) => `"${String(f || "").replace(/"/g, '""')}"`;
@@ -764,8 +809,11 @@
         });
 
         // 3. RESTAURAR JSON (Cargar todo)
-        document.getElementById('btn-restore-json').addEventListener('click', () => {
-            if(contactos.length > 0 && !confirm("Esto SOBRESCRIBIRÁ tus contactos actuales en pantalla. ¿Seguir?")) return;
+        document.getElementById('btn-restore-json').addEventListener('click', async () => {
+            if(contactos.length > 0) {
+                const proceed = await window.showDialog("Esto SOBRESCRIBIRÁ tus contactos actuales en pantalla. ¿Seguir?", true);
+                if (!proceed) return;
+            }
             dom.inputImport.click();
         });
 
@@ -782,10 +830,11 @@
                             contactos = data.contacts;
                             if(data.templates) plantillas = data.templates;
                             saveLocal();
-                            alert("✅ Backup restaurado correctamente. Tus datos están listos.");
+                            await window.showDialog("✅ Backup restaurado correctamente. Tus datos están listos.");
                             render();
                         } else {
-                            if(confirm("Estás en modo Cloud. ¿Deseas subir todos los contactos de este backup a tu base de datos en la nube? (Los datos existentes con el mismo ID se actualizarán)")) {
+                            const confirmCloud = await window.showDialog("Estás en modo Cloud. ¿Deseas subir todos los contactos de este backup a tu base de datos en la nube? (Los datos existentes con el mismo ID se actualizarán)", true);
+                            if(confirmCloud) {
                                 const btn = document.getElementById('btn-restore-json');
                                 const originalHtml = btn.innerHTML;
                                 btn.innerHTML = `<i data-lucide="loader-2" class="h-3 w-3 animate-spin"></i> Subiendo...`;
@@ -801,15 +850,15 @@
                                 
                                 await Promise.all(promises);
                                 btn.innerHTML = originalHtml;
-                                alert("✅ Backup importado y subido a la nube correctamente.");
+                                await window.showDialog("✅ Backup importado y subido a la nube correctamente.");
                                 lucide.createIcons();
                             }
                         }
                     } else {
-                        alert("❌ El archivo no parece un backup válido.");
+                        await window.showDialog("❌ El archivo no parece un backup válido.");
                     }
                 } catch(err) {
-                    alert("❌ Error al leer el archivo: " + err.message);
+                    await window.showDialog("❌ Error al leer el archivo: " + err.message);
                 }
                 dom.inputImport.value = ''; // Reset
             };
@@ -826,7 +875,6 @@
             link.click();
             document.body.removeChild(link);
         }
-
 
         // --- ACCIONES GLOBALES (Window) ---
         window.appActions = {
@@ -852,7 +900,8 @@
             },
             bulkMove: async () => {
                 const newProgram = document.getElementById('bulk-program-select').value;
-                if(confirm(`¿Mover los ${selectedContacts.size} contactos seleccionados a ${getProgramInfo(newProgram).name}?`)) {
+                const proceed = await window.showDialog(`¿Mover los ${selectedContacts.size} contactos seleccionados a ${getProgramInfo(newProgram).name}?`, true);
+                if(proceed) {
                     const promises = [];
                     selectedContacts.forEach(id => {
                         if (dbMode === 'CLOUD') promises.push(updateContactCloud(id, { programa: newProgram }));
@@ -864,7 +913,8 @@
                 }
             },
             bulkDelete: async () => {
-                if(confirm(`¿Eliminar de forma permanente los ${selectedContacts.size} contactos seleccionados?`)) {
+                const proceed = await window.showDialog(`¿Eliminar de forma permanente los ${selectedContacts.size} contactos seleccionados?`, true);
+                if(proceed) {
                     const promises = [];
                     selectedContacts.forEach(id => {
                         if (dbMode === 'CLOUD') promises.push(deleteContactCloud(id));
@@ -875,7 +925,7 @@
                     render();
                 }
             },
-            bulkSendMail: () => {
+            bulkSendMail: async () => {
                 const targets = contactos.filter(c => selectedContacts.has(c.id));
                 if (targets.length === 0) return;
                 
@@ -885,14 +935,15 @@
                 const body = plantillas[programRef] || "Hola, adjuntamos información.";
                 const emails = targets.map(c => c.email).join(',');
                 
-                const proceed = confirm(`⚠️ Se abrirá el correo para ${targets.length} contactos.\n\nPor defecto, se usará la plantilla de "${info.name}" (del primer contacto seleccionado).\n\nRevisa que los correos se envíen en CCO (Copia Oculta) por seguridad.`);
+                const proceed = await window.showDialog(`⚠️ Se abrirá el correo para ${targets.length} contactos.\n\nPor defecto, se usará la plantilla de "${info.name}" (del primer contacto seleccionado).\n\nRevisa que los correos se envíen en CCO (Copia Oculta) por seguridad.`, true);
                 if(!proceed) return;
 
                 const link = `mailto:?bcc=${emails}&subject=${encodeURIComponent("Info: " + info.name)}&body=${encodeURIComponent(body)}`;
                 window.open(link, '_blank');
                 
-                setTimeout(() => {
-                    if(confirm("¿Se han enviado correctamente y en CCO?\n\nSi aceptas, se marcarán todos los seleccionados como 'Procesados'.")) {
+                setTimeout(async () => {
+                    const confirmSent = await window.showDialog("¿Se han enviado correctamente y en CCO?\n\nSi aceptas, se marcarán todos los seleccionados como 'Procesados'.", true);
+                    if(confirmSent) {
                         const promises = targets.map(c => {
                             if (dbMode === 'CLOUD') return updateContactCloud(c.id, { estado: 'procesado' });
                             else return updateContactLocal(c.id, { estado: 'procesado' });
@@ -907,7 +958,8 @@
             
             // FUNCIONES EXISTENTES
             delete: async (id) => {
-                if(confirm("¿Eliminar?")) {
+                const proceed = await window.showDialog("¿Eliminar?", true);
+                if(proceed) {
                     if (dbMode === 'CLOUD') await deleteContactCloud(id);
                     else await deleteContactLocal(id);
                 }
@@ -924,24 +976,40 @@
             },
             
             // NUEVO: FUNCIONES MASIVAS MODIFICADAS CON ALERTAS DE PRIVACIDAD
-            copyMassEmails: (type) => {
+            copyMassEmails: async (type) => {
                 // Coger SOLO los pendientes (evitar enviar a procesados)
                 const targets = contactos.filter(c => c.programa === type && c.estado !== 'procesado');
-                if(targets.length === 0) { alert("No hay destinatarios pendientes para este programa."); return; }
+                if(targets.length === 0) { await window.showDialog("No hay destinatarios pendientes para este programa."); return; }
                 const emails = targets.map(c => c.email).join('; ');
-                navigator.clipboard.writeText(emails);
+                
+                try {
+                    document.execCommand('copy');
+                    // Fallback using modern clipboard API if supported and within context
+                    if (navigator.clipboard && window.isSecureContext) {
+                       await navigator.clipboard.writeText(emails);
+                    } else {
+                       const textArea = document.createElement("textarea");
+                       textArea.value = emails;
+                       document.body.appendChild(textArea);
+                       textArea.select();
+                       document.execCommand("copy");
+                       textArea.remove();
+                    }
+                } catch (err) {
+                    console.error('Failed to copy', err);
+                }
                 
                 // ALERTA DE SEGURIDAD LOPD
-                alert(`⚠️ ¡ATENCIÓN A LA PRIVACIDAD!\n\nSe han copiado ${targets.length} emails.\n\nEs OBLIGATORIO que los pegues en la casilla CCO (Copia Oculta) de tu gestor de correo para no revelar los datos de los clientes a otras personas.`);
+                await window.showDialog(`⚠️ ¡ATENCIÓN A LA PRIVACIDAD!\n\nSe han copiado ${targets.length} emails.\n\nEs OBLIGATORIO que los pegues en la casilla CCO (Copia Oculta) de tu gestor de correo para no revelar los datos de los clientes a otras personas.`);
             },
             
-            sendMassEmail: (type) => {
+            sendMassEmail: async (type) => {
                 // Coger SOLO los pendientes (evitar enviar a procesados)
                 const targets = contactos.filter(c => c.programa === type && c.estado !== 'procesado');
-                if(targets.length === 0) { alert("No hay destinatarios pendientes."); return; }
+                if(targets.length === 0) { await window.showDialog("No hay destinatarios pendientes."); return; }
                 
                 // CONFIRMACIÓN DE SEGURIDAD ANTES DE ABRIR EL CORREO
-                const proceed = confirm("⚠️ AVISO DE PRIVACIDAD (LOPD):\n\nEl sistema intentará colocar los correos en CCO (Copia Oculta). Sin embargo, algunos programas de correo fallan y los ponen en 'Para' (visibles para todos).\n\nPOR FAVOR, REVISA QUE ESTÉN EN CCO ANTES DE ENVIAR.\n\n¿Quieres continuar y abrir tu gestor de correo?");
+                const proceed = await window.showDialog("⚠️ AVISO DE PRIVACIDAD (LOPD):\n\nEl sistema intentará colocar los correos en CCO (Copia Oculta). Sin embargo, algunos programas de correo fallan y los ponen en 'Para' (visibles para todos).\n\nPOR FAVOR, REVISA QUE ESTÉN EN CCO ANTES DE ENVIAR.\n\n¿Quieres continuar y abrir tu gestor de correo?", true);
                 if(!proceed) return;
 
                 const emails = targets.map(c => c.email).join(',');
@@ -954,8 +1022,9 @@
                 window.open(link, '_blank');
                 
                 // PREGUNTAR ANTES DE MARCAR COMO PROCESADOS
-                setTimeout(() => {
-                    if(confirm("¿Los correos estaban correctamente ocultos (en CCO) y ya los has enviado?\n\nSi pulsas Aceptar, se marcarán como 'Procesados' en la lista.")) {
+                setTimeout(async () => {
+                    const confirmSent = await window.showDialog("¿Los correos estaban correctamente ocultos (en CCO) y ya los has enviado?\n\nSi pulsas Aceptar, se marcarán como 'Procesados' en la lista.", true);
+                    if(confirmSent) {
                         targets.forEach(async c => {
                              if (dbMode === 'CLOUD') await updateContactCloud(c.id, { estado: 'procesado' });
                              else await updateContactLocal(c.id, { estado: 'procesado' });
@@ -970,9 +1039,23 @@
         document.getElementById('btn-close-modal').addEventListener('click', closeModal);
         document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
 
-        document.getElementById('btn-copy-text').addEventListener('click', () => {
-            navigator.clipboard.writeText(document.getElementById('modal-body').textContent);
-            alert("Copiado!");
+        document.getElementById('btn-copy-text').addEventListener('click', async () => {
+            const textToCopy = document.getElementById('modal-body').textContent;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(textToCopy);
+                } else {
+                    const textArea = document.createElement("textarea");
+                    textArea.value = textToCopy;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand("copy");
+                    textArea.remove();
+                }
+            } catch(e) {
+                console.error(e);
+            }
+            await window.showDialog("¡Copiado!");
         });
 
         document.getElementById('btn-send-mail').addEventListener('click', async () => {
