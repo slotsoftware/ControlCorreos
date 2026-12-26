@@ -315,6 +315,27 @@
                     </div>
                     <textarea id="template-editor" class="w-full h-80 p-4 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-slate-50 text-sm leading-relaxed font-mono resize-none"></textarea>
                     
+                    <!-- Método de pago único: PayPal -->
+                    <div class="mt-4 p-4 bg-blue-50/80 border border-blue-200 rounded-xl flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-white rounded-lg shadow-sm border border-blue-100 flex items-center justify-center flex-shrink-0">
+                                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106Z" fill="#003087"/>
+                                    <path d="M20.083 6.534c-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106-.357 2.264a.562.562 0 0 0 .554.649h3.902c.458 0 .847-.334.918-.788l.038-.195.728-4.614.047-.255a.931.931 0 0 1 .918-.788h.578c3.75 0 6.686-1.522 7.544-5.925.358-1.842.173-3.379-.773-4.458a3.71 3.71 0 0 0-1.13-.693Z" fill="#0079C1"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-blue-900 uppercase tracking-wider">Método de pago activo</div>
+                                <div class="text-sm font-semibold text-blue-800 flex items-center gap-1.5">
+                                    PayPal <span class="text-xs font-normal text-blue-600">(Único método disponible)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="https://paypal.me/slotcarvideo" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-[#003087] bg-white hover:bg-blue-100 border border-blue-200 px-3 py-1.5 rounded-lg transition whitespace-nowrap">
+                            paypal.me/slotcarvideo
+                        </a>
+                    </div>
+
                     <button id="btn-save-templates" class="mt-4 w-full bg-slate-800 text-white py-3 rounded-lg font-bold hover:bg-slate-900 transition flex justify-center items-center gap-2">
                         <i data-lucide="save" class="h-5 w-5"></i> Guardar Cambios
                     </button>
